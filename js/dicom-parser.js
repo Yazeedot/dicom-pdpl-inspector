@@ -204,13 +204,31 @@ class DicomParser {
     const hasBurnedInFlag = burnedInTag === "YES" || burnedInTag === "Y";
     const isHighRiskModality = ["US", "ES", "XC", "OT", "SC"].includes(modality);
 
+    const burnedInWarnings = [];
+    if (hasBurnedInFlag) {
+      burnedInWarnings.push(
+        "Burned In Annotation (0028,0301) is set to YES: patient or study text may be burned directly into the image pixels."
+      );
+    }
+    if (isHighRiskModality) {
+      burnedInWarnings.push(
+        `High-risk modality (${modality}) detected: inspect image pixels visually for burned-in text/identifiers before sharing.`
+      );
+    }
+    if (burnedInWarnings.length > 0) {
+      burnedInWarnings.push(
+        "Header cleaning does not modify pixel data; mask or crop burned-in regions separately if needed."
+      );
+    }
+
     return {
       tags,
       technical,
       phiFindings,
       modality,
       hasBurnedInFlag,
-      isHighRiskModality
+      isHighRiskModality,
+      burnedInWarnings
     };
   }
 
