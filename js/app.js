@@ -79,20 +79,15 @@
   }
 
   function renderBurnedInWarning(parsed) {
-    const messages = [];
-    if (parsed.hasBurnedInFlag) {
-      messages.push("Burned In Annotation (0028,0301) is flagged as YES — patient details may be rendered directly inside image pixels.");
-    }
-    if (parsed.isHighRiskModality) {
-      messages.push(`Modality "${parsed.modality}" frequently contains burned-in text/overlays on screen captures or ultrasound/endoscopy exports.`);
-    }
+    const warnings = parsed.burnedInWarnings || [];
 
-    if (messages.length > 0) {
-      burnedInMessage.textContent = messages.join(" ");
+    if (warnings.length > 0) {
+      const itemsHtml = warnings.map((msg) => `<li>${escapeHtml(msg)}</li>`).join("");
+      burnedInMessage.innerHTML = `<ul style="margin: 0; padding-left: 20px;">${itemsHtml}</ul>`;
       burnedInWarning.classList.remove("hidden");
     } else {
       burnedInWarning.classList.add("hidden");
-      burnedInMessage.textContent = "";
+      burnedInMessage.innerHTML = "";
     }
   }
 
