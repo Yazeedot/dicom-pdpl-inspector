@@ -7,13 +7,25 @@ class PdplCleaner {
   constructor() {
     this.uidRoot = "2.25"; // UUID-derived OID root per DICOM standard
     this.replacements = {
+      // Direct Patient Identifiers
       "0010,0010": "ANONYMIZED^PATIENT",
       "0010,0020": "ANON-ID",
       "0010,0030": "19000101",
-      "0010,0040": "O",
-      "0010,1010": "000Y",
+      "0010,1000": "ANON-OTHER-ID",
+      "0010,2154": "0000000000",
+      "0010,1040": "REMOVED",
+
+      // Indirect / Quasi-Identifiers & Clinical Context
       "0008,0080": "DEIDENTIFIED_SITE",
       "0008,0090": "REMOVED",
+      "0008,1070": "REMOVED",
+      "0010,21B0": "REMOVED",
+      "0010,4000": "REMOVED",
+
+      // Additional identifiers tracked in workflow
+      "0010,0040": "O",
+      "0010,1010": "000Y",
+      "0008,0020": "19000101",
       "0008,0050": "ANON-ACC",
       "0018,1000": "ANON-SERIAL"
     };
