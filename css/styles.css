@@ -14,7 +14,9 @@
   --ok-text: #166534;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -27,7 +29,7 @@ body {
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -95,11 +97,11 @@ body {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.15fr;
   gap: 20px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .grid-2 {
     grid-template-columns: 1fr;
   }
@@ -122,7 +124,7 @@ body {
   text-align: left;
   padding: 10px;
   border-bottom: 1px solid var(--border);
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .data-table th {
@@ -130,21 +132,31 @@ body {
   font-weight: 600;
 }
 
-.badge-phi {
+/* منع انقسام نصوص الإجراءات على سطرين */
+.data-table th:last-child,
+.data-table td:last-child {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  width: 1%;
+}
+
+.badge-phi,
+.badge-safe {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 6px;
   font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.badge-phi {
   background-color: var(--warn-bg);
   color: var(--warn-text);
   border: 1px solid #fecaca;
 }
 
 .badge-safe {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.8rem;
   background-color: var(--ok-bg);
   color: var(--ok-text);
   border: 1px solid #bbf7d0;
