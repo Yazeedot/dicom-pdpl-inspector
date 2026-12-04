@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DICOM PDPL &amp; Biomed Tag Inspector</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1>DICOM PDPL &amp; Biomed Tag Inspector</h1>
+      <p class="subtitle">
+        Client-side browser inspection and de-identification — DICOM files never leave your browser
+      </p>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card upload-section" id="dropZone">
+      <h2>1. Select DICOM File</h2>
+      <p>Choose a <code>.dcm</code> file or drag and drop it here</p>
+      <input type="file" id="dicomFileInput" accept=".dcm,application/dicom" />
+      <div class="file-status" id="fileStatus">No file selected yet.</div>
+    </section>
+
+    <section class="card warning-section hidden" id="burnedInWarning">
+      <h3>Burned-in PHI &amp; Modality Review Warning</h3>
+      <p id="burnedInMessage"></p>
+    </section>
+
+    <div class="grid-2 hidden" id="resultsGrid">
+      <section class="card">
+        <h2>2. Technical &amp; Modality Metadata</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tag / Field</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="technicalTagsBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>3. PHI / PDPL Privacy Audit</h2>
+        <p class="hint">Identifiers detected in the DICOM header:</p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Current Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="phiTagsBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card actions-section hidden" id="cleanSection">
+      <h2>4. De-identify &amp; Export</h2>
+      <p>
+        Sanitize patient/institution identifiers and remap UIDs while preserving core technical attributes.
+      </p>
+      <div class="actions-row">
+        <button type="button" id="cleanAndDownloadBtn" class="btn-primary">
+          Clean &amp; Download DICOM
+        </button>
+      </div>
+      <div class="clean-log" id="cleanLog"></div>
+    </section>
+  </main>
+
+  <script src="js/dicom-parser.js"></script>
+  <script src="js/pdpl-cleaner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
