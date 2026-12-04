@@ -191,3 +191,34 @@ body {
 .hidden {
   display: none;
 }
+.disclaimer-card {
+  background-color: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  text-align: center;
+}
+
+.disclaimer-card h2 {
+  color: var(--warn-text);
+  text-align: center;
+}
+
+.disclaimer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.disclaimer-list li {
+  margin-bottom: 8px;
+}
+
+.disclaimer-list li:last-child {
+  margin-bottom: 0;
+}
+.warning-list {
+  margin: 0;
+  padding-left: 20px;
+}git add .
+git commit -m "Add burned-in PHI warning, CSP, file size limit, and limitations notice"
+git push origin main

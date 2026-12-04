@@ -3,6 +3,9 @@
  * PDPL de-identification, and browser download.
  */
 (function () {
+  const MAX_FILE_SIZE_MB = 100;
+  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
   const parser = new DicomParser();
   const cleaner = new PdplCleaner();
 
@@ -52,11 +55,29 @@
     }
   });
 
-  async function handleFile(file) {
-    currentFileName = file.name || "dicom_file.dcm";
-    fileStatus.textContent = `Parsing "${currentFileName}" (${(file.size / 1024).toFixed(1)} KB)...`;
+  function resetViews() {
+    currentBuffer = null;
+    currentReport = null;
+    resultsGrid.classList.add("hidden");
+    cleanSection.classList.add("hidden");
+    burnedInWarning.classList.add("hidden");
+    burnedInMessage.innerHTML = "";
     cleanLog.style.display = "none";
     cleanLog.textContent = "";
+  }
+
+  async function handleFile(file) {
+    currentFileName = file.name || "dicom_file.dcm";
+    resetViews();
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      fileInput.value = "";
+      fileStatus.textContent = `Error: File "${currentFileName}" (${sizeMb} MB) exceeds the ${MAX_FILE_SIZE_MB} MB limit.`;
+      return;
+    }
+
+    fileStatus.textContent = `Parsing "${currentFileName}" (${(file.size / 1024).toFixed(1)} KB)...`;
 
     try {
       const { buffer, parsed } = await parser.readFile(file);
@@ -71,9 +92,7 @@
       cleanSection.classList.remove("hidden");
       fileStatus.textContent = `Loaded "${currentFileName}" — ${parsed.phiFindings.length} identifier field(s) audited.`;
     } catch (err) {
-      resultsGrid.classList.add("hidden");
-      cleanSection.classList.add("hidden");
-      burnedInWarning.classList.add("hidden");
+      resetViews();
       fileStatus.textContent = `Error: ${err.message}`;
     }
   }
@@ -83,7 +102,7 @@
 
     if (warnings.length > 0) {
       const itemsHtml = warnings.map((msg) => `<li>${escapeHtml(msg)}</li>`).join("");
-      burnedInMessage.innerHTML = `<ul style="margin: 0; padding-left: 20px;">${itemsHtml}</ul>`;
+      burnedInMessage.innerHTML = `<ul class="warning-list">${itemsHtml}</ul>`;
       burnedInWarning.classList.remove("hidden");
     } else {
       burnedInWarning.classList.add("hidden");

@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
   <title>DICOM PDPL &amp; Biomed Tag Inspector</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -19,9 +23,18 @@
   <main class="container main-content">
     <section class="card upload-section" id="dropZone">
       <h2>1. Select DICOM File</h2>
-      <p>Choose a <code>.dcm</code> file or drag and drop it here</p>
+      <p>Choose a <code>.dcm</code> file or drag and drop it here (Max size: 100 MB)</p>
       <input type="file" id="dicomFileInput" accept=".dcm,application/dicom" />
       <div class="file-status" id="fileStatus">No file selected yet.</div>
+    </section>
+
+    <section class="card disclaimer-card">
+      <h2>Limitations &amp; Disclaimer</h2>
+      <ul class="disclaimer-list">
+        <li><strong>Local Browser Processing:</strong> Files are inspected and sanitized locally in your browser without server upload.</li>
+        <li><strong>Scope &amp; Limitations:</strong> Header cleaning does not alter pixel data (burned-in PHI in modalities such as US/SC requires separate visual review or masking), and private/nested tags outside the tracked dictionary may remain untouched.</li>
+        <li><strong>Disclaimer:</strong> Built for educational, prototyping, and PDPL awareness purposes; not a substitute for formal clinical, legal, or security validation prior to research or data sharing.</li>
+      </ul>
     </section>
 
     <section class="card warning-section hidden" id="burnedInWarning">
