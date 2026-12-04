@@ -6,13 +6,25 @@
 class DicomParser {
   constructor() {
     this.phiDictionary = {
-      "0010,0010": { name: "Patient Name", action: "Anonymize / Replace" },
-      "0010,0020": { name: "Patient ID (MRN)", action: "Pseudonymize / Hash" },
-      "0010,0030": { name: "Patient Birth Date", action: "Generalize / Shift" },
+      // Direct Patient Identifiers
+      "0010,0010": { name: "Patient's Name", action: "Anonymize / Replace" },
+      "0010,0020": { name: "Patient ID (MRN / National ID / Iqama)", action: "Pseudonymize / Hash" },
+      "0010,0030": { name: "Patient's Birth Date", action: "Generalize / Shift" },
+      "0010,1000": { name: "Other Patient IDs", action: "Remove / Pseudonymize" },
+      "0010,2154": { name: "Patient's Telephone Numbers", action: "Remove" },
+      "0010,1040": { name: "Patient's Address", action: "Remove" },
+
+      // Indirect / Quasi-Identifiers & Clinical Context
+      "0008,0080": { name: "Institution Name", action: "Remove / Replace" },
+      "0008,0090": { name: "Referring Physician's Name", action: "Remove" },
+      "0008,1070": { name: "Operators' Name", action: "Remove" },
+      "0010,21B0": { name: "Additional Patient History", action: "Review / Remove" },
+      "0010,4000": { name: "Patient Comments", action: "Remove" },
+
+      // Additional identifiers & UIDs tracked in workflow
       "0010,0040": { name: "Patient Sex", action: "Review / Retain or Mask" },
       "0010,1010": { name: "Patient Age", action: "Review / Retain or Mask" },
-      "0008,0080": { name: "Institution Name", action: "Remove / Replace" },
-      "0008,0090": { name: "Referring Physician Name", action: "Remove" },
+      "0008,0020": { name: "Study Date", action: "Generalize / Remove" },
       "0008,0050": { name: "Accession Number", action: "Pseudonymize / Remove" },
       "0018,1000": { name: "Device Serial Number", action: "Review / Pseudonymize" },
       "0020,000D": { name: "Study Instance UID", action: "Remap UID" },
@@ -24,11 +36,13 @@ class DicomParser {
       "0008,0060": "Modality",
       "0008,0070": "Manufacturer",
       "0008,1090": "Manufacturer Model Name",
-      "0008,0020": "Study Date",
       "0018,0050": "Slice Thickness",
       "0018,0060": "KVP",
       "0028,0010": "Rows",
       "0028,0011": "Columns",
+      "0028,0030": "Pixel Spacing",
+      "0028,1050": "Window Center",
+      "0028,1051": "Window Width",
       "0028,0008": "Number of Frames",
       "0028,0301": "Burned In Annotation"
     };
@@ -61,15 +75,20 @@ class DicomParser {
     const magic =
       String.fromCharCode(view.getUint8(128)) +
       String.fromCharCode(view.getUint8(129)) +
-      String.fromCharCode(view.fromCharCode ? 0 : view.getUint8(130)) +
+      String.fromCharCode(view.getUint8(130)) +
       String.fromCharCode(view.getUint8(131));
 
     const startOffset = magic === "DICM" ? 132 : 0;
     const tags = {};
     let offset = startOffset;
 
-    const explicitVRsWith2ByteLength = new Set(["AE", "AS", "AT", "CS", "DA", "DS", "DT", "FL", "FD", "IS", "LO", "LT", "PN", "SH", "SL", "SS", "ST", "TM", "UI", "UL", "US"]);
-    const explicitVRsWith4ByteLength = new Set(["OB", "OD", "OF", "OL", "OW", "SQ", "UC", "UR", "UT", "UN"]);
+    const explicitVRsWith2ByteLength = new Set([
+      "AE", "AS", "AT", "CS", "DA", "DS", "DT", "FL", "FD", "IS",
+      "LO", "LT", "PN", "SH", "SL", "SS", "ST", "TM", "UI", "UL", "US"
+    ]);
+    const explicitVRsWith4ByteLength = new Set([
+      "OB", "OD", "OF", "OL", "OW", "SQ", "UC", "UR", "UT", "UN"
+    ]);
 
     while (offset + 8 <= buffer.byteLength) {
       const group = view.getUint16(offset, true);
@@ -152,11 +171,7 @@ class DicomParser {
     const bytes = new Uint8Array(view.buffer, view.byteOffset + offset, length);
     const decoder = new TextDecoder("utf-8", { fatal: false });
     let text = decoder.decode(bytes);
-    if (tagKey !== "0002,0002") {
-      text = text.replace(/\0/g, "").trim();
-    } else {
-      text = text.replace(/\0/g, "").trim();
-    }
+    text = text.replace(/\0/g, "").trim();
     return text;
   }
 
