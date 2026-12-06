@@ -4,7 +4,7 @@ Inspect metadata, remove patient identifiers locally, and preserve clinical imag
 
 A lightweight, zero-dependency browser-based prototype for auditing and sanitizing DICOM (`.dcm`) headers on the client side, aligned with Saudi Personal Data Protection Law (**PDPL**) privacy principles and biomedical engineering workflows.
 
-> **Live Demo:** https://yazeedot.github.io/dicom-pdpl-inspector/
+> **Live Demo:** https://yazeedalot.github.io/dicom-pdpl-inspector/
 
 ---
 
@@ -60,8 +60,8 @@ A lightweight, zero-dependency browser-based prototype for auditing and sanitizi
 
 Sample files are hosted alongside the live app for quick testing:
 
-- `https://yazeedot.github.io/dicom-pdpl-inspector/sample_pdpl_full.dcm` — Test PHI/PDPL header inspection and de-identification workflow.
-- `https://yazeedot.github.io/dicom-pdpl-inspector/sample_burned_in.dcm` — Test burned-in PHI / modality review warnings.
+- `https://yazeedalot.github.io/dicom-pdpl-inspector/sample_pdpl_full.dcm` — Test PHI/PDPL header inspection and de-identification workflow.
+- `https://yazeedalot.github.io/dicom-pdpl-inspector/sample_burned_in.dcm` — Test burned-in PHI / modality review warnings.
 
 ---
 
